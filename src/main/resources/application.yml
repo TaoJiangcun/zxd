@@ -1,0 +1,150 @@
+server:
+    port: 8011
+    servlet:
+        context-path: /service
+
+spring:
+    datasource:
+        url: ${SPRING_DATASOURCE_URL}
+        username: ${SPRING_DATASOURCE_USERNAME}
+        password: ${SPRING_DATASOURCE_PASSWORD}
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        main:
+            allow-bean-definition-overriding: true
+        hikari:
+            # 连接池名称
+            pool-name: MyHikariPool
+            # 最大连接数，需根据数据库负载合理设置
+            maximum-pool-size: 20
+            # 最小空闲连接数
+            minimum-idle: 5
+            # 连接超时时间
+            connection-timeout: 30000
+            # 空闲连接超时时间
+            idle-timeout: 600000
+            # 连接最大存活时间（应小于MySQL的wait_timeout）
+            max-lifetime: 1800000
+            # 自动提交事务
+            auto-commit: true
+            # 连接测试查询
+            connection-test-query: SELECT 1
+    application:
+        name: zhixiaoduo
+    servlet:
+        multipart:
+            max-file-size: 20MB
+            max-request-size: 20MB
+    redis:
+        cluster:
+            host: ${SPRING_REDIS_CLUSTER_HOST}
+            port: 6379
+            max-active: 500
+            max-idle: 500
+            min-idle: 10
+            max-wait-millis: -1
+            test-on-borrow: true
+            test-while-idle: true
+            timeout: 5000
+            so-timeout: 5000
+            max-attempts: 10
+            password: ${SPRING_REDIS_PASSWORD}
+            database: 6
+
+mybatis-plus:
+    mapper-locations: classpath:/mapper/*.xml
+    type-aliases-package: com.semple.zhixiaoduo.bean
+    global-config:
+        db-config:
+            logic-delete-field: deleted
+            logic-delete-value: 0
+            logic-not-delete-value: 1
+    configuration:
+        # 设置MyBatis日志级别为DEBUG
+        log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+        #查看执行sql
+        #log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
+security:
+    jwt:
+        # 生产环境必须通过环境变量配置至少32位随机密钥，禁止提交真实密钥到代码仓库
+        secret: ${JWT_SECRET}
+        issuer: zhixiaoduo-service
+        audience: zhixiaoduo-web
+        expire-seconds: ${JWT_ACCESS_EXPIRE_SECONDS:86400}
+        # Refresh Token 默认7天过期，登录、刷新和切换企业成功后均重新计算有效期
+        refresh-expire-seconds: ${JWT_REFRESH_EXPIRE_SECONDS:604800}
+
+file:
+    upload:
+        # 生产环境建议通过 FILE_UPLOAD_BASE_PATH 指定共享存储挂载目录
+        base-path: ${FILE_UPLOAD_BASE_PATH:${user.dir}/uploads}
+        max-size: 20MB
+        access-prefix: /upload/
+        tos:
+            # 默认关闭，开启前必须准备任务表、共享目录和完整TOS连接信息
+            enabled: ${TOS_ENABLED:true}
+            endpoint: ${TOS_ENDPOINT:tos-cn-shanghai.volces.com}
+            region: ${TOS_REGION:cn-shanghai}
+            bucket: ${TOS_BUCKET:semple-bucket}
+            access-key: ${TOS_ACCESS_KEY:}
+            secret-key: ${TOS_SECRET_KEY:}
+            object-prefix: ${TOS_OBJECT_PREFIX:upload}
+            public-base-url: ${TOS_PUBLIC_BASE_URL:https://semple-bucket.tos-cn-shanghai.volces.com/}
+            # 多实例部署时必须配置为所有实例可访问的共享目录
+            staging-path: ${TOS_STAGING_PATH:${user.dir}/uploads/tos-staging}
+            connect-timeout: 10000
+            read-timeout: 60000
+            write-timeout: 60000
+            sdk-max-retry-count: 3
+            task:
+                core-pool-size: 2
+                max-pool-size: 4
+                queue-capacity: 500
+                recovery-interval: 60000
+                # 必须大于TOS客户端读写超时，避免正常请求被误判为中断
+                stale-seconds: 600
+                max-retry-count: 3
+                failed-file-retention-hours: 24
+                progress-interval: 5000
+
+factory-bill:
+    upload-root: ${FACTORY_BILL_UPLOAD_ROOT:./uploads}
+
+import:
+    task:
+        # 不同导入类型可并行执行，同一类型由分布式公平锁保证全局顺序执行
+        core-pool-size: 4
+        max-pool-size: 8
+        queue-capacity: 500
+        recovery-interval: 60000
+        stale-seconds: 300
+        # Excel 会完整转换成对象集合，必须限制最大数据行数
+        max-rows: 50000
+        remote-connect-timeout: 10000
+        remote-read-timeout: 60000
+        remote-max-redirects: 3
+
+export:
+    task:
+        # 导出使用独立线程池，多个导出任务可在容量范围内并行执行
+        core-pool-size: 4
+        max-pool-size: 8
+        queue-capacity: 500
+        recovery-interval: 60000
+        stale-seconds: 300
+
+huawei:
+    ocr:
+        # 真实密钥通过环境变量注入，禁止提交到代码仓库
+        enabled: ${HUAWEI_OCR_ENABLED:true}
+        ak: ${HUAWEI_OCR_AK:}
+        sk: ${HUAWEI_OCR_SK:}
+        region: ${HUAWEI_OCR_REGION:cn-north-4}
+
+volcengine:
+    ocr:
+        # 真实密钥通过环境变量注入，禁止提交到代码仓库
+        enabled: ${VOLCENGINE_OCR_ENABLED:true}
+        ak: ${VOLCENGINE_OCR_AK:}
+        sk: ${VOLCENGINE_OCR_SK:}
